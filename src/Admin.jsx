@@ -31,6 +31,13 @@ export default function Admin({cfg,reload}){
   const found=list.filter(x=>x.name.toLowerCase().includes(q.toLowerCase())||(/\d/.test(q)&&x.phone.includes(q.replace(/\D/g,''))))
   function edit(e){e.preventDefault();const f=Object.fromEntries(new FormData(e.target))
     run('edit',{id:c.id,name:f.name,phone:phoneFmt(f.phone,cfg.codigoPais),day:+f.day,month:+f.month},'Datos guardados')}
+  async function del(c) {
+  if (!window.confirm(`¿Eliminar a ${c.name}?`)) return;
+  if (await run('delete', { id: c.id })) {
+    if (sel === c.id) setSel('');
+    run('list');
+  }
+}
   async function config(e){e.preventDefault();const f=Object.fromEntries(new FormData(e.target))
     if(await run('config',{...f,sellos:Math.min(20,Math.max(1,+f.sellos)),diasRelleno:+f.diasRelleno},'Ajustes guardados'))reload()}
   const labels={salon:'Nombre del salón',color:'Color principal',sellos:'Cantidad de sellos',premio:'Premio',diasRelleno:'Días para recordar relleno',codigoPais:'Código de país',msgRelleno:'Mensaje de relleno',msgCumple:'Mensaje de cumpleaños'}
@@ -47,7 +54,16 @@ export default function Admin({cfg,reload}){
         <div className="flex flex-wrap gap-2">
           <button className="btn" disabled={busy||c.stamps>=cfg.sellos} onClick={()=>run('stamp',{id:c.id},'Sello agregado')}>+1 Sello</button>
           <button className="btn" disabled={busy||c.stamps<cfg.sellos} onClick={()=>confirm('¿Canjear el premio y reiniciar?')&&run('redeem',{id:c.id},'Premio canjeado')}>Canjear premio</button>
-          <Send x={c} t={`Hola {nombre}, esta es tu tarjeta de {salon}: ${location.origin}/?c=${c.id}`} label="Enviar su tarjeta"/>
+          <Send x={c} t={`Hola {nombre}, esta es tu tarjeta de {salon}: ${location.origin}/?c=${c.id}`} label="Enviar su tarjeta"/><Send x={c} t={`Hola {nombre}, esta es tu tarjeta de {salon}: ${location.origin}?c=${c.id}`} label="Enviar su tarjeta"/>
+      <button
+        type="button"
+        className="btn"
+        disabled={busy}
+        onClick={() => del(c)}
+      >
+        Eliminar clienta
+      </button>
+    </div>
         </div>
         <form onSubmit={edit} className="space-y-2">
           <input name="name" required defaultValue={c.name}/><input name="phone" required defaultValue={c.phone}/>
