@@ -54,7 +54,7 @@ export default function Admin({cfg,reload}){
         <div className="flex flex-wrap gap-2">
           <button className="btn" disabled={busy||c.stamps>=cfg.sellos} onClick={()=>run('stamp',{id:c.id},'Sello agregado')}>+1 Sello</button>
           <button className="btn" disabled={busy||c.stamps<cfg.sellos} onClick={()=>confirm('¿Canjear el premio y reiniciar?')&&run('redeem',{id:c.id},'Premio canjeado')}>Canjear premio</button>
-          <Send x={c} t={`Hola {nombre}, esta es tu tarjeta de {salon}: ${location.origin}/?c=${c.id}`} label="Enviar su tarjeta"/><Send x={c} t={`Hola {nombre}, esta es tu tarjeta de {salon}: ${location.origin}?c=${c.id}`} label="Enviar su tarjeta"/>
+          <Send x={c} t={`Hola {nombre}, esta es tu tarjeta de {salon}: ${location.origin}/?c=${c.id}`} label="Enviar su tarjeta"/>
       <button
         type="button"
         className="btn"
