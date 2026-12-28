@@ -25,5 +25,6 @@ export async function admin(p,action,data={}){
   if(action==='redeem'){if(c.stamps<total)throw new Error('Aún no está completa');c.stamps=0;log('canje')}
   if(action==='edit'){if(d.clients.some(x=>x.id!==c.id&&x.phone===data.phone))throw new Error('Teléfono repetido');Object.assign(c,data)}
   if(action==='config')d.config=data
-  save(d);return d.clientsif(action==='delete'){const i=d.clients.findIndex(x=>x.id===data.id);if(i===-1)throw new Error('Clienta no encontrada');d.clients.splice(i,1);save(d);return d.clients}
+  if(action==='delete')d.clients=d.clients.filter(x=>x.id!==data.id)
+  save(d);return d.clients
 }

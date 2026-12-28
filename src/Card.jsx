@@ -3,7 +3,7 @@ import QR from 'qrcode'
 import {getCard,register} from './db'
 export const Code=({value,className})=>{const [src,set]=useState();useEffect(()=>{QR.toDataURL(value,{width:600,margin:2}).then(set)},[value]);return <img src={src} alt="Código QR" className={className}/>}
 export const phoneFmt=(v,cc)=>{const n=v.replace(/\D/g,'');return n.length===8?cc+n:n}
-const Bottle=()=><svg viewBox="0 0 24 24" className="w-3/5" fill="currentColor"><path d="M10 2h4v7h-4zM9 10h6l3 4v7a1 1 0 01-1 1H7a1 1 0 01-1-1v-7z"/></svg>
+const Heart=()=><svg viewBox="0 0 24 24" className="w-3/5" fill="currentColor"><path d="M12 21C5 15.500 2 12 2 8.500 2 5.500 4.300 3.500 7 3.500c2 0 3.800 1 5 3 1.200-2 3-3 5-3 2.700 0 5 2 5 5 0 3.500-3 7-10 12.500z"/></svg>
 
 export default function Card({cfg}){
   const [id,setId]=useState(new URLSearchParams(location.search).get('c')||localStorage.getItem('cardId'))
@@ -25,8 +25,8 @@ export default function Card({cfg}){
     setBusy(false)
   }
   if(!id)return <form onSubmit={submit} className="box space-y-3 mt-6">
-    <h1 className="text-3xl font-bold" style={{color:cfg.color}}>{cfg.salon}</h1>
-    <p>Crea tu tarjeta. Al juntar {cfg.sellos} sellos: <b>{cfg.premio}</b>.</p>
+    <h1 className="script text-5xl text-center" style={{color:cfg.color}}>{cfg.salon}</h1>
+    <p className="text-center">✿ Crea tu tarjeta ✿<br/> Al juntar {cfg.sellos} sellos: <b>{cfg.premio}</b>.</p>
     <input name="name" required maxLength="60" placeholder="Tu nombre" autoComplete="name"/>
     <input name="phone" required type="tel" placeholder="WhatsApp (8 dígitos)" autoComplete="tel"/>
     <p className="text-sm">Tu cumpleaños</p>
@@ -37,11 +37,11 @@ export default function Card({cfg}){
   if(!c)return <p>{err||'Cargando tu tarjeta…'}</p>
   const install=()=>window.installEvt?window.installEvt.prompt():setHelp(true)
   return <div className="space-y-4">
-    <section className="rounded-3xl p-5 text-white shadow-xl" style={{background:cfg.color}}>
-      <div className="flex justify-between items-center"><h1 className="text-xl font-bold">{cfg.salon}</h1><b>{c.stamps} de {cfg.sellos}</b></div>
+    <section className="wallet">
+      <div className="flex justify-between items-center"><h1 className="script text-4xl">{cfg.salon}</h1><b>{c.stamps} de {cfg.sellos}</b></div>
       <div className="grid grid-cols-4 gap-3 my-5">{Array.from({length:cfg.sellos},(_,i)=>
         <div key={i} className={'aspect-square rounded-full grid place-items-center '+(i<c.stamps?'bg-white':'border-2 border-dashed border-white/60')} style={{color:cfg.color}}>
-          {i<c.stamps?<Bottle/>:<span className="text-white">{i+1}</span>}</div>)}</div>
+          {i<c.stamps?<Heart/>:<span className="text-white">{i+1}</span>}</div>)}</div>
       <div className="flex justify-between gap-3 text-sm mb-4"><div>Premio<br/><b>{cfg.premio}</b></div><div className="text-right">Clienta<br/><b>{c.name}</b></div></div>
       {c.stamps>=cfg.sellos&&<p className="bg-white text-black rounded-xl p-2 mb-3 text-center font-semibold">¡Premio listo! Muéstralo en mostrador</p>}
       <Code value={c.id} className="w-40 mx-auto rounded-xl"/>

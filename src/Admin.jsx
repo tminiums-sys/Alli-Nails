@@ -31,13 +31,10 @@ export default function Admin({cfg,reload}){
   const found=list.filter(x=>x.name.toLowerCase().includes(q.toLowerCase())||(/\d/.test(q)&&x.phone.includes(q.replace(/\D/g,''))))
   function edit(e){e.preventDefault();const f=Object.fromEntries(new FormData(e.target))
     run('edit',{id:c.id,name:f.name,phone:phoneFmt(f.phone,cfg.codigoPais),day:+f.day,month:+f.month},'Datos guardados')}
-  async function del(c) {
-  if (!window.confirm(`¿Eliminar a ${c.name}?`)) return;
-  if (await run('delete', { id: c.id })) {
-    if (sel === c.id) setSel('');
-    run('list');
+  async function del(x){
+    if(!confirm(`¿Eliminar a ${x.name}? Se borran sus sellos y su historial. No se puede deshacer.`))return
+    if(await run('delete',{id:x.id},'Clienta eliminada'))setSel(null)
   }
-}
   async function config(e){e.preventDefault();const f=Object.fromEntries(new FormData(e.target))
     if(await run('config',{...f,sellos:Math.min(20,Math.max(1,+f.sellos)),diasRelleno:+f.diasRelleno},'Ajustes guardados'))reload()}
   const labels={salon:'Nombre del salón',color:'Color principal',sellos:'Cantidad de sellos',premio:'Premio',diasRelleno:'Días para recordar relleno',codigoPais:'Código de país',msgRelleno:'Mensaje de relleno',msgCumple:'Mensaje de cumpleaños'}
@@ -55,20 +52,12 @@ export default function Admin({cfg,reload}){
           <button className="btn" disabled={busy||c.stamps>=cfg.sellos} onClick={()=>run('stamp',{id:c.id},'Sello agregado')}>+1 Sello</button>
           <button className="btn" disabled={busy||c.stamps<cfg.sellos} onClick={()=>confirm('¿Canjear el premio y reiniciar?')&&run('redeem',{id:c.id},'Premio canjeado')}>Canjear premio</button>
           <Send x={c} t={`Hola {nombre}, esta es tu tarjeta de {salon}: ${location.origin}/?c=${c.id}`} label="Enviar su tarjeta"/>
-      <button
-        type="button"
-        className="btn"
-        disabled={busy}
-        onClick={() => del(c)}
-      >
-        Eliminar clienta
-      </button>
-    </div>
         </div>
         <form onSubmit={edit} className="space-y-2">
           <input name="name" required defaultValue={c.name}/><input name="phone" required defaultValue={c.phone}/>
           <div className="flex gap-2"><input name="day" type="number" min="1" max="31" defaultValue={c.day}/><input name="month" type="number" min="1" max="12" defaultValue={c.month}/></div>
           <button className="alt border">Guardar cambios</button></form>
+        <button type="button" className="danger w-full" disabled={busy} onClick={()=>del(c)}>🗑 Eliminar clienta</button>
       </div>:<div className="box">{found.slice(0,50).map(x=><Row key={x.id} x={x} note={`${x.phone}, ${x.stamps}/${cfg.sellos}`}/>)}{!found.length&&'Sin resultados'}</div>}
     </>}
     {tab==='Recordatorios'&&<>

@@ -28,6 +28,7 @@ begin
    visits=jsonb_build_array(jsonb_build_object('at',now(),'type',case when p_action='stamp' then 'sello' else 'canje' end))||visits where id=cid;
  elsif p_action='edit' then
   update clients set name=p_data->>'name',phone=p_data->>'phone',day=(p_data->>'day')::int,month=(p_data->>'month')::int where id=cid;
+ elsif p_action='delete' then delete from clients where id=cid;
  elsif p_action='config' then update settings set data=p_data where id=1;
  end if;
  return (select coalesce(jsonb_agg(to_jsonb(x) order by x.name),'[]') from clients x);
